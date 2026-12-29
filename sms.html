@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>온정보청기 · 1터치 고객 문자 발송</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background: #f4f6f9;
+      color: #1b2838;
+      padding: 20px 16px 40px;
+      line-height: 1.55;
+    }
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 8px 24px rgba(27, 54, 93, 0.10);
+    }
+    .badge {
+      display: inline-block;
+      background: #1b5e4a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 20px; font-weight: 800; color: #1b365d; margin-bottom: 6px; }
+    .sub { font-size: 14px; color: #526071; margin-bottom: 16px; }
+    .to-box {
+      background: #eef4ff;
+      border: 1px solid #c9dcff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1b365d;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-primary { background: #1b5e4a; color: #fff; }
+    .btn-copy { background: #f0f3f7; color: #1b365d; border: 1px solid #d4dde8; }
+    .btn-call { background: #fff4e5; color: #9a4414; border: 1px solid #f0cfa6; }
+    .msg-label { font-size: 13px; font-weight: 700; color: #526071; margin: 14px 0 6px; }
+    .msg-box {
+      background: #f9fafb;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #243447;
+    }
+    .toast {
+      display: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1b5e4a;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">온정보청기 0원 1터치 발송</span>
+    <h1>고객 확정 문자 바로 보내기</h1>
+    <p class="sub">아래 버튼을 누르면 휴대폰 문자 앱에 <b>고객 번호와 확정 문구가 자동으로 입력</b>됩니다. 전송 버튼만 눌러주세요.</p>
+
+    <div class="to-box" id="toBox">수신 고객: 확인 중...</div>
+    <div class="toast" id="toast">클립보드에 복사되었습니다!</div>
+
+    <a id="smsBtn" class="btn btn-primary" href="#">📱 문자 앱 바로 열기 (자동 입력)</a>
+    <button id="copyBtn" class="btn btn-copy" type="button">📋 고객 전달용 문구만 복사</button>
+    <a id="callBtn" class="btn btn-call" href="#">📞 고객에게 바로 전화 걸기</a>
+
+    <div class="msg-label">자동 입력될 고객 확정 문구 미리보기</div>
+    <div class="msg-box" id="msgBox"></div>
+  </div>
+
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      const rawTo = (p.get("to") || "").replace(/[^0-9]/g, "");
+      const name = p.get("name") || "고객";
+      const msg = p.get("msg") || "";
+
+      const toBox = document.getElementById("toBox");
+      const msgBox = document.getElementById("msgBox");
+      const smsBtn = document.getElementById("smsBtn");
+      const callBtn = document.getElementById("callBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const toast = document.getElementById("toast");
+
+      const fmtPhone = rawTo.length === 11
+        ? rawTo.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3")
+        : (rawTo || "번호 없음");
+
+      toBox.textContent = "수신 고객: " + name + " (" + fmtPhone + ")";
+      msgBox.textContent = msg || "(전달된 문구가 없습니다)";
+
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const sep = isIOS ? "&" : "?";
+      const smsHref = rawTo ? ("sms:" + rawTo + sep + "body=" + encodeURIComponent(msg)) : "#";
+
+      smsBtn.href = smsHref;
+      callBtn.href = rawTo ? ("tel:" + rawTo) : "#";
+
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            toast.style.display = "block";
+            setTimeout(function () { toast.style.display = "none"; }, 2200);
+          });
+        }
+      });
+
+      // 페이지 열리자마자 모바일 문자 앱 자동 실행 시도
+      if (rawTo && msg) {
+        setTimeout(function () {
+          window.location.href = smsHref;
+        }, 350);
+      }
+    })();
+  </script>
+</body>
+</html>
